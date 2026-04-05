@@ -1,0 +1,130 @@
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+
+// Structure for Ticket
+struct Ticket {
+    int seatNumber;
+    bool isBooked;
+    string passengerName;
+};
+
+// Class for Ticket Booking System
+class TicketBookingSystem {
+private:
+    unordered_map<int, Ticket> seats; // Hash table for fast lookup
+    int totalSeats;
+
+public:
+    TicketBookingSystem(int n) {
+        totalSeats = n;
+        for (int i = 1; i <= n; i++) {
+            seats[i] = {i, false, ""};
+        }
+    }
+
+    // Display available seats
+    void showAvailableSeats() {
+        cout << "\nAvailable Seats: ";
+        for (auto &s : seats) {
+            if (!s.second.isBooked)
+                cout << s.first << " ";
+        }
+        cout << endl;
+    }
+
+    // Book a ticket
+    void bookTicket(int seatNo, string name) {
+        if (seats.find(seatNo) == seats.end()) {
+            cout << "Invalid seat number!\n";
+            return;
+        }
+
+        if (seats[seatNo].isBooked) {
+            cout << "Seat already booked!\n";
+        } else {
+            seats[seatNo].isBooked = true;
+            seats[seatNo].passengerName = name;
+            cout << "Ticket booked successfully for " << name << " (Seat " << seatNo << ")\n";
+        }
+    }
+
+    // Cancel ticket
+    void cancelTicket(int seatNo) {
+        if (seats.find(seatNo) == seats.end()) {
+            cout << "Invalid seat number!\n";
+            return;
+        }
+
+        if (!seats[seatNo].isBooked) {
+            cout << "Seat is not booked!\n";
+        } else {
+            cout << "Ticket cancelled for " << seats[seatNo].passengerName << endl;
+            seats[seatNo].isBooked = false;
+            seats[seatNo].passengerName = "";
+        }
+    }
+
+    // Search ticket (Hash Table lookup)
+    void searchTicket(int seatNo) {
+        if (seats.find(seatNo) != seats.end() && seats[seatNo].isBooked) {
+            cout << "Seat " << seatNo << " is booked by " 
+                 << seats[seatNo].passengerName << endl;
+        } else {
+            cout << "Seat is available or does not exist.\n";
+        }
+    }
+};
+
+// Main function
+int main() {
+    int n, choice, seatNo;
+    string name;
+
+    cout << "Enter total number of seats: ";
+    cin >> n;
+
+    TicketBookingSystem system(n);
+
+    do {
+        cout << "\n--- Ticket Booking System ---\n";
+        cout << "1. Show Available Seats\n";
+        cout << "2. Book Ticket\n";
+        cout << "3. Cancel Ticket\n";
+        cout << "4. Search Ticket\n";
+        cout << "5. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                system.showAvailableSeats();
+                break;
+            case 2:
+                cout << "Enter seat number: ";
+                cin >> seatNo;
+                cout << "Enter name: ";
+                cin >> name;
+                system.bookTicket(seatNo, name);
+                break;
+            case 3:
+                cout << "Enter seat number: ";
+                cin >> seatNo;
+                system.cancelTicket(seatNo);
+                break;
+            case 4:
+                cout << "Enter seat number: ";
+                cin >> seatNo;
+                system.searchTicket(seatNo);
+                break;
+            case 5:
+                cout << "Exiting...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 5);
+
+    return 0;
+}
